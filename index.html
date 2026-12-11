@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EBUBET | Oyun Salonu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#274477,#111a32 55%,#090e1c);color:#f5f7ff;font-family:system-ui,Arial,sans-serif;padding:20px 13px}.wrap{max-width:760px;margin:auto}
+.hero,.game{background:#172342;border:1px solid #536da8;border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 14px 38px #0005}.hero{text-align:center;background:linear-gradient(135deg,#203d76,#241e50)}
+h1{font-size:clamp(38px,10vw,58px);margin:7px;color:#ffd978;letter-spacing:3px;text-shadow:0 0 24px #ffd97855}h2{margin:0 0 8px;color:#ffd978}.tag,.muted{color:#c8d8ff}.muted{font-size:14px;line-height:1.5}.pill{display:inline-block;border:1px solid #8ca7e8;border-radius:30px;padding:6px 12px;font-size:12px;color:#dce7ff}
+button{border:0;border-radius:13px;padding:12px 15px;font-weight:750;font-size:15px;cursor:pointer;background:linear-gradient(120deg,#ffd978,#ffad63);color:#20233d}button:disabled{opacity:.5;cursor:not-allowed}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.choices button{background:#293c69;color:#fff;border:1px solid #6885c8}.choices button:hover{background:#3c5792}
+.goal{height:120px;border:5px solid #dbe8ff;border-bottom:0;border-radius:12px 12px 0 0;margin:20px auto 0;max-width:420px;position:relative;background:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 50px)}
+.goal:after{content:"🥅";position:absolute;inset:22px 0 0;text-align:center;font-size:52px;opacity:.35}.result{min-height:28px;margin-top:12px;font-weight:700;color:#a9f2c7}
+.flight{height:175px;border-radius:16px;background:linear-gradient(#5e9ad2,#283c72 65%,#182447);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:15px 0}.plane{font-size:58px;filter:drop-shadow(0 8px 8px #10172e);transition:transform .2s}
+.score{text-align:center;font-size:32px;font-weight:850;color:#ffe08a;margin:9px}.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.notice{font-size:12px;color:#aebcda;text-align:center;margin:18px 0}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><span class="pill">EĞLENCE • ARCADE MODU</span><h1>EBUBET</h1><p class="tag">EBUBET oyun salonuna hoş geldiniz! ✨</p></header>
+<section class="game"><h2>⚽ Penaltı Atışı</h2><p class="muted">Şut yönünü seç. Kaleci de rastgele bir köşeyi kapatacak. Gol atarak oyun puanı kazan!</p><div class="goal"></div>
+<div class="choices">
+<button onclick="shoot('Sol köşe')">Sol köşe</button><button onclick="shoot('Orta')">Orta</button><button onclick="shoot('Sağ köşe')">Sağ köşe</button>
+<button onclick="shoot('Üst sol')">Üst sol</button><button onclick="shoot('Üst orta')">Üst orta</button><button onclick="shoot('Üst sağ')">Üst sağ</button></div>
+<div class="result" id="penaltyResult">Şutunu seç!</div><div class="muted">Gol: <b id="goals">0</b> · Kurtarış: <b id="saves">0</b> · Oyun puanı: <b id="pScore">0</b></div></section>
+<section class="game"><h2>🚀 Zeppelin Refleks</h2><p class="muted">Başlat'a basınca skor her 0,5 saniyede artar. İstediğin an “Skoru sabitle” diyerek turunu bitir. Bu yalnızca puan oyunudur.</p>
+<div class="flight"><div class="plane" id="plane">🚀</div></div><div class="score" id="flightScore">1.0x</div><div class="actions"><button id="start" onclick="startFlight()">Başlat</button><button id="stop" onclick="stopFlight()" disabled>Skoru sabitle</button><button onclick="resetFlight()">Sıfırla</button></div><div class="result" id="flightResult" aria-live="polite">Hazırsan başlayabilirsin.</div></section>
+<p class="notice">Bu sayfa yalnızca ücretsiz puanlı mini oyun demosudur. Gerçek para, bahis, para yatırma veya çekme özelliği yoktur.</p>
+</main>
+<script>
+let goals=0,saves=0,points=0,timer=null,mult=1;
+const dirs=['Sol köşe','Orta','Sağ köşe','Üst sol','Üst orta','Üst sağ'];
+function shoot(dir){const keeper=dirs[Math.floor(Math.random()*dirs.length)];const goal=keeper!==dir;document.getElementById('penaltyResult').textContent=goal?`GOOOL! ${dir} noktasına attın, kaleci ${keeper} tarafına gitti. +100 puan ⚽`:`Kaleci bildi! ${keeper} tarafını kapattı. Bir daha dene!`;if(goal){goals++;points+=100}else saves++;document.getElementById('goals').textContent=goals;document.getElementById('saves').textContent=saves;document.getElementById('pScore').textContent=points}
+function startFlight(){if(timer)return;mult=1;document.getElementById('start').disabled=true;document.getElementById('stop').disabled=false;document.getElementById('flightResult').textContent='Tur devam ediyor…';timer=setInterval(()=>{mult=Math.round((mult+.5)*10)/10;document.getElementById('flightScore').textContent=mult.toFixed(1)+'x';document.getElementById('plane').style.transform=`translateY(-${Math.min(70,(mult-1)*5)}px) rotate(-8deg)`},500)}
+function stopFlight(){if(!timer)return;clearInterval(timer);timer=null;document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;document.getElementById('flightResult').textContent=`Tur bitti! Sabitlediğin skor: ${mult.toFixed(1)}x · +${Math.round(mult*10)} oyun puanı`;points+=Math.round(mult*10);document.getElementById('pScore').textContent=points}
+function resetFlight(){if(timer){clearInterval(timer);timer=null}mult=1;document.getElementById('flightScore').textContent='1.0x';document.getElementById('plane').style.transform='none';document.getElementById('start').disabled=false;document.getElementById('stop').disabled=true;document.getElementById('flightResult').textContent='Yeni tur için Başlat’a bas.'}
+</script></body></html>
